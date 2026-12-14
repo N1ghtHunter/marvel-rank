@@ -173,26 +173,65 @@ async function prepareCard(){
  const snapshot=ranks.map(a=>a.slice()),pics=new Map()
  try{
  await Promise.all(snapshot.flat().map(async i=>{const img=new Image();img.src=films[i][2];await img.decode();pics.set(i,img)}))
+ const icons=await Promise.all(tiers.map(async([,,c,art])=>{
+  const icon=new Image()
+  icon.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="-2 -2 64 64" fill="none" color="'+c+'" stroke="'+c+'" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+art+'</svg>')
+  await icon.decode();return icon
+ }))
  const cvs=document.createElement('canvas'),ctx=cvs.getContext('2d')
- const cols=Math.min(7,Math.max(4,...snapshot.map(a=>a.length))),w=Math.floor(882/cols)-10,h=Math.floor(w*1.48)
- const heights=snapshot.map(a=>a.length?Math.ceil(a.length/cols)*(h+10)+24:104)
- cvs.width=1200;cvs.height=240+heights.reduce((sum,v)=>sum+v+14,0)
- const box=(x,y,w,h,r,c)=>{ctx.fillStyle=c;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill()}
- const label=(s,x,y,size,c,max)=>{ctx.font='bold '+size+'px Arial, sans-serif';ctx.fillStyle=c;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(s,x,y,max)}
- box(0,0,1200,cvs.height,0,'#0c0d11')
- box(38,38,223,80,6,'#ed1c2b');label('MARVEL',150,81,51,'white',205)
- label('My Movie Rankings',879,80,58,'white',558)
- let y=152
+ const cols=Math.min(8,Math.max(5,...snapshot.map(a=>a.length))),gap=12,w=Math.floor((880+gap)/cols)-gap,h=Math.round(w*1.48)
+ const heights=snapshot.map(a=>a.length?Math.ceil(a.length/cols)*(h+gap)+24:136)
+ cvs.width=1200;cvs.height=276+heights.reduce((sum,v)=>sum+v+16,0)
+ function rect(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r)}
+ function box(x,y,w,h,r,c){rect(x,y,w,h,r);ctx.fillStyle=c;ctx.fill()}
+ function glow(x,y,r,c){const g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,c);g.addColorStop(1,c.slice(0,7)+'00');box(x-r,y-r,2*r,2*r,0,g)}
+ function text(s,x,y,size,c,max,align='center',family='Arial, sans-serif'){
+  ctx.font=(family.startsWith('Anton')?'':'bold ')+size+'px '+family;ctx.textAlign=align;ctx.textBaseline='middle';ctx.fillStyle=c;ctx.fillText(s,x,y,max)
+ }
+ function dots(x,y,w,h,c){
+  ctx.fillStyle=c
+  for(let a=0;a<w;a+=12)for(let b=0;b<h;b+=12){
+   ctx.beginPath();ctx.arc(x+a,y+b,2.1*(1-a/w),0,Math.PI*2);ctx.fill()
+  }
+ }
+ const white='#fafaff',display=document.fonts?.check('36px Anton')?'Anton, Impact, sans-serif':'Arial, sans-serif'
+ box(0,0,1200,cvs.height,0,'#090b14')
+ glow(120,0,600,'#e31b3445');glow(1150,cvs.height,500,'#5157b329')
+ dots(0,0,680,168,'#ff526433')
+ box(0,0,1200,7,0,'#f02237')
+ box(36,44,214,88,3,'#ed1b30')
+ text('MARVEL',143,91,68,white,199,'center',display)
+ text('MY MOVIE RANKING',278,91,63,white,620,'left',display)
+ text(String(snapshot.flat().length),1160,73,57,white,130,'right',display)
+ text('MOVIES RANKED',1160,121,18,'#b6bcd0',185,'right')
+ let y=172
  snapshot.forEach((items,t)=>{
- const [ar,en,c]=tiers[t],rh=heights[t]
- box(36,y,1128,rh,18,'#1c1d26');box(36,y,224,rh,16,c+'24');box(36,y,8,rh,4,c)
- label(ar,151,y+rh/2,29,c,198)
- if(!items.length)label('—',710,y+rh/2,34,'#757885',80)
- items.forEach((i,k)=>{const x=277+k%cols*(w+10),top=y+17+Math.floor(k/cols)*(h+10)
- ctx.save();ctx.beginPath();ctx.roundRect(x,top,w,h,9);ctx.clip();ctx.drawImage(pics.get(i),x,top,w,h);ctx.restore()})
- y+=rh+14
+  const [,name,c]=tiers[t],rh=heights[t],cy=y+rh/2
+  ctx.save();rect(36,y,1128,rh,19);ctx.clip()
+  box(36,y,1128,rh,0,'#151822')
+  glow(124,cy,Math.max(405,rh*.7),c+'34')
+  glow(1142,y,340,c+'0c')
+  box(36,y,212,rh,0,c+'0e');box(36,y,6,rh,0,c);box(247,y,1,rh,0,c+'45')
+  dots(46,y+6,174,rh,c+'25')
+  const side=items.length?86:62
+  ctx.save();ctx.shadowColor=c;ctx.shadowBlur=22
+  ctx.drawImage(icons[t],144-side/2,cy-side/2-18,side,side);ctx.restore()
+  text(name,144,cy+side/2+10,28,c,187,'center',display)
+  if(!items.length)text('—',706,cy,36,'#565c71',90)
+  items.forEach((i,k)=>{
+   const x=266+k%cols*(w+gap),top=y+18+Math.floor(k/cols)*(h+gap)
+   ctx.save();ctx.shadowColor='#000000cc';ctx.shadowBlur=12;ctx.shadowOffsetY=5
+   box(x,top,w,h,9,'#080912');ctx.restore()
+   ctx.save();rect(x,top,w,h,9);ctx.clip();ctx.drawImage(pics.get(i),x,top,w,h);ctx.restore()
+   rect(x+.5,top+.5,w-1,h-1,9);ctx.strokeStyle=c+'70';ctx.lineWidth=1.5;ctx.stroke()
+  })
+  ctx.restore()
+  rect(36.5,y+.5,1127,rh-1,19);ctx.strokeStyle=c+'45';ctx.lineWidth=1;ctx.stroke()
+  y+=rh+16
  })
- label(gameUrl.replace('https://',''),600,y+32,28,'#ced1dc',1080)
+ box(36,y+28,6,34,2,'#ed1b30')
+ text('RANK YOURS',58,y+46,26,white,238,'left',display)
+ text(gameUrl.replace('https://',''),1164,y+46,27,'#c1c6d7',825,'right')
  const blob=await new Promise(resolve=>cvs.toBlob(resolve,'image/png'))
  if(!blob)throw Error()
  photo=new File([blob],'Marvel-Rank.png',{type:'image/png'});previewURL=URL.createObjectURL(photo)
