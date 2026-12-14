@@ -10,7 +10,7 @@ h2{font-size:1.4rem;font-weight:900}h2:before{content:'';width:4px;height:24px;b
 dialog{background:#191a21;color:white;border:1px solid #383943;padding:20px;border-radius:18px;width:min(420px,94%);max-height:86dvh}dialog::backdrop{background:#000b;backdrop-filter:blur(5px)}dialog nav{font-weight:900;font-size:1.1rem}#close{padding:0 12px;font:24px Arial}#options>button{width:100%;margin-top:10px;color:var(--c,white)}dialog:has(.grid){width:min(800px,94%)}.grid{grid-template-columns:repeat(auto-fill,minmax(86px,1fr))}#empty{padding:24px;text-align:center}button:focus-visible{outline:2px solid white}
 @media(max-width:760px){main{padding:18px 0}header{align-items:start;flex-wrap:wrap;gap:14px}h1{font-size:1.75rem}b{font-size:28px}p{font-size:.94rem}.actions{gap:8px}button{padding:5px 13px;min-height:40px;font-size:.92rem}#board{margin:16px 0 22px;gap:6px}.tier{flex-basis:104px;flex-direction:column;gap:1px;border-left-width:3px}.tier svg{width:31px;height:31px}.tier strong{font-size:.9rem}.tier small{font-size:10px;letter-spacing:.3px}.row{min-height:81px}.slots{gap:4px;padding:5px}.slots .movie{width:45px}.plus{width:31px;height:31px}.slots .cover{font:700 10px Arial}#pool{grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:14px 9px}input{width:95px;font-size:16px}label,h2{gap:7px}label{padding:4px 8px}h2{font-size:1.1rem}.caption{font-size:13px}.result .slots .movie{width:min(10vw,55px)}}
 #share{display:none}.result #share{display:flex}.result #show{background:#22232b;border-color:#454651}.actions{flex-wrap:wrap}#share:disabled{opacity:.5}h1{font-size:clamp(1.2rem,6vw,2.35rem);gap:.28em;white-space:nowrap}b{font-size:1em}.tier strong{max-width:120px;line-height:1.2}.tier{justify-content:flex-start;padding-inline-start:18px}.tier svg{flex-shrink:0}
-@media(max-width:940px){header{flex-wrap:wrap}}@media(max-width:760px){.tier{justify-content:center;padding:4px;gap:4px}.tier strong{font-size:.88rem}input{width:115px;font-size:14px}.actions button{padding-inline:10px;gap:6px}nav{flex-wrap:wrap}}</style></head><body><main><header><div><h1>Rank <b>MARVEL</b> Movies</h1><p>Drag a movie into a tier or tap its poster. Rank only the movies you’ve seen.</p></div><div class="actions"><button class="red" id="share"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/><circle cx="5" cy="12" r="3"/><path d="M8 11l7-5M8 13l7 5"/></svg>Share ranking</button><button class="red" id="show"><svg viewBox="0 0 24 24"><path d="M3 6h4l2-3h6l2 3h4q2 0 2 2v11q0 2-2 2H3q-2 0-2-2V8q0-2 2-2Z"/><circle cx="12" cy="13" r="4"/></svg>View ranking</button><button id="reset"><svg viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 2 8"/></svg>Start over</button></div></header>
+@media(max-width:940px){header{flex-wrap:wrap}}@media(max-width:760px){.tier{justify-content:center;padding:4px;gap:4px}.tier strong{font-size:.88rem}input{width:115px;font-size:14px}.actions button{padding-inline:10px;gap:6px}nav{flex-wrap:wrap}}.movie,.movie *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.movie img{-webkit-user-drag:none}.moving{opacity:.28}.dragPoster{position:fixed;pointer-events:none;top:0;left:0;width:66px;height:99px;z-index:9999;box-shadow:0 8px 25px #000a;outline:2px solid white;will-change:transform}.row.over{outline:2px solid var(--c);outline-offset:-2px}#library.over{outline:2px dashed #9495a0;outline-offset:3px}</style></head><body><main><header><div><h1>Rank <b>MARVEL</b> Movies</h1><p>Press and hold to drag, or tap a poster to choose a tier. Rank only the movies you’ve seen.</p></div><div class="actions"><button class="red" id="share"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/><circle cx="5" cy="12" r="3"/><path d="M8 11l7-5M8 13l7 5"/></svg>Share ranking</button><button class="red" id="show"><svg viewBox="0 0 24 24"><path d="M3 6h4l2-3h6l2 3h4q2 0 2 2v11q0 2-2 2H3q-2 0-2-2V8q0-2 2-2Z"/><circle cx="12" cy="13" r="4"/></svg>View ranking</button><button id="reset"><svg viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 2 8"/></svg>Start over</button></div></header>
 <section id="board"></section><section id="library"><nav><h2>Movies <span id="count"></span></h2><label><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m16 16 6 6"/></svg><input type="search" placeholder="Search movies" aria-label="Search movies"></label></nav><div id="pool"></div><div id="empty" hidden></div></section><div style="text-align:center;margin:32px auto" id="sharebox"><button style="margin:auto" id="copylink">Copy game link</button></div>
 <style>.result #sharebox{display:none}</style>
 <script>
@@ -29,6 +29,87 @@ const tiers=[
 ['The Void','THE VOID','#ff7376','<g transform="rotate(-20 30 30)"><path d="M13 26a17 17 0 0 1 34 0M14 36a17 17 0 0 0 32 0M17 25a14 14 0 0 1 26 0M9 22a23 23 0 0 1 17-14m14 42 4-3"/><ellipse cx="30" cy="30" rx="28" ry="5"/><path d="M6 30h48"/></g>']]
 let ranks=tiers.map(()=>[]),drag=null,result=false
 try{const saved=JSON.parse(localStorage.getItem('mcu-v1'));if(saved?.length===4&&saved.every(Array.isArray)&&saved.flat().every(i=>Number.isInteger(i)&&films[i]))ranks=saved}catch{}
+let held=null
+function releaseTouch(){
+ const h=held
+ if(!h)return
+ held=null
+ clearTimeout(h.timer)
+ cancelAnimationFrame(h.frame)
+ h.target?.classList.remove('over')
+ h.ghost?.remove()
+ h.btn.classList.remove('moving')
+ h.btn.draggable=true
+}
+function markTarget(h){
+ const hit=document.elementFromPoint(h.x,h.y)
+ const target=hit?.closest('.row,#library')
+ if(h.target!==target){
+  h.target?.classList.remove('over')
+  h.target=target
+  target?.classList.add('over')
+ }
+ return hit
+}
+function follow(h){
+ if(held!==h)return
+ h.ghost.style.transform='translate3d('+(h.x-33)+'px,'+Math.max(0,h.y-110)+'px,0) rotate(-5deg)'
+ const edge=Math.min(85,innerHeight*0.15)
+ const speed=Math.max(0,h.y-innerHeight+edge)-Math.max(0,edge-h.y)
+ if(speed&&h.moved)window.scrollBy(0,Math.sign(speed)*Math.ceil(Math.abs(speed)*14/edge))
+ markTarget(h)
+ h.frame=requestAnimationFrame(()=>follow(h))
+}
+function touchPoster(btn,i){
+ btn.addEventListener('contextmenu',e=>{if(held)e.preventDefault()})
+ btn.addEventListener('touchstart',e=>{
+  releaseTouch()
+  if(e.touches.length!==1)return
+  const t=e.touches[0]
+  const h=held={btn,x:t.clientX,y:t.clientY,id:t.identifier}
+  btn.draggable=false
+  h.timer=setTimeout(()=>{
+   if(held!==h||!btn.isConnected)return
+   h.ghost=btn.firstChild.cloneNode(true)
+   h.ghost.classList.add('dragPoster')
+   h.ghost.setAttribute('aria-hidden','true')
+   document.body.append(h.ghost)
+   btn.classList.add('moving')
+   follow(h)
+  },250)
+ },{passive:true})
+ btn.addEventListener('touchmove',e=>{
+  const h=held,t=e.touches[0]
+  if(!h||h.btn!==btn)return
+  if(e.touches.length!==1||t.identifier!==h.id)return releaseTouch()
+  if(!h.ghost){
+   if(Math.hypot(t.clientX-h.x,t.clientY-h.y)>9)releaseTouch()
+   return
+  }
+  if(e.cancelable)e.preventDefault()
+  h.x=t.clientX;h.y=t.clientY;h.moved=true
+ },{passive:false})
+ btn.addEventListener('touchend',e=>{
+  const h=held
+  if(!h||h.btn!==btn)return
+  const t=e.changedTouches[0]
+  if(!h.ghost||t.identifier!==h.id)return releaseTouch()
+  if(e.cancelable)e.preventDefault()
+  h.x=t.clientX;h.y=t.clientY
+  const hit=markTarget(h),zone=h.target
+  const before=Number(hit?.closest('.movie')?.dataset.id)
+  releaseTouch()
+  if(!h.moved||!zone)return
+  const idx=Number(zone.dataset.tier)
+  if(idx===-1&&btn.closest('#library'))return
+  move(i,idx,before)
+ },{passive:false})
+ btn.addEventListener('touchcancel',releaseTouch)
+}
+window.addEventListener('blur',releaseTouch)
+document.addEventListener('visibilitychange',releaseTouch)
+document.addEventListener('touchstart',e=>{if(e.touches.length>1)releaseTouch()},{capture:true,passive:true})
+
 function movie(i,action){
  const [name,year,...urls]=films[i],btn=document.createElement('button')
  btn.className='movie';btn.title=name+' ('+year+')';btn.setAttribute('aria-label',btn.title);btn.dir='ltr';btn.dataset.id=i
@@ -37,6 +118,7 @@ function movie(i,action){
  btn.onclick=()=>action? action(i):choose(i);btn.draggable=!action&&!result
  btn.ondragstart=e=>{drag=i;e.dataTransfer.setData('text/plain',String(i));e.dataTransfer.effectAllowed='move'}
  btn.ondragend=()=>{drag=null;document.querySelectorAll('.over').forEach(el=>el.classList.remove('over'))}
+ if(!action&&!result)touchPoster(btn,i)
  return btn
 }
 function move(i,t,before){
@@ -46,6 +128,7 @@ function move(i,t,before){
  d.close();render()
 }
 function drop(el,t){
+ el.dataset.tier=t
  el.ondragover=e=>{if(drag!==null&&!result){e.preventDefault();el.classList.add('over')}}
  el.ondragleave=e=>{if(!el.contains(e.relatedTarget))el.classList.remove('over')}
  el.ondrop=e=>{e.preventDefault();el.classList.remove('over');if(drag!==null)move(drag,t,Number(e.target.closest('.movie')?.dataset.id));drag=null}
